@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>¿Quién soy? ¡Adivina qué soy!</title>
+<meta name="claude:search" content="Juego de adivinanzas interactivo para 2.º de Primaria. El alumnado escucha cuatro pistas progresivas y elige entre tres imágenes quién o qué es: personas, animales y objetos. Estilo infantil con un detective con lupa, pensado para pizarra digital. Parecido a un juego de ¿Quién es quién? o una presentación de aula.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fff8e1;--ink:#2b2d42;--blue:#3a86ff;--yellow:#ffbe0b;--pink:#ff5d8f;--green:#2ec4b6;--red:#ef476f}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Comic Sans MS","Chalkboard SE","Trebuchet MS",Arial,sans-serif}
+body{background:radial-gradient(circle at 10% 10%,#ffe9a8 0,transparent 30%),radial-gradient(circle at 90% 90%,#c9e4ff 0,transparent 35%),var(--bg)}
+.screen{display:none;max-width:1100px;margin:0 auto;padding:20px;text-align:center;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.screen.on{display:flex}
+h1{font-size:clamp(2rem,6vw,4rem);margin:0;color:var(--blue);text-shadow:3px 3px 0 var(--yellow)}
+h2{font-size:clamp(1.6rem,4.5vw,2.8rem);margin:0}
+p,li{font-size:clamp(1.2rem,2.8vw,1.9rem);line-height:1.4}
+.mascot{font-size:clamp(5rem,16vw,9rem);animation:bob 2s ease-in-out infinite;line-height:1}
+@keyframes bob{50%{transform:translateY(-12px) rotate(-4deg)}}
+button{font:inherit;font-size:clamp(1.2rem,2.8vw,1.8rem);font-weight:700;border:0;border-radius:999px;padding:.6em 1.4em;cursor:pointer;color:#fff;background:var(--blue);box-shadow:0 6px 0 #1d5fc2;transition:transform .1s}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 #1d5fc2}
+button.g{background:var(--green);box-shadow:0 6px 0 #1c8d82}
+button.y{background:var(--yellow);color:var(--ink);box-shadow:0 6px 0 #c48f00}
+button.p{background:var(--pink);box-shadow:0 6px 0 #c23468}
+button[hidden]{display:none}
+.row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.steps{list-style:none;padding:0;display:grid;gap:12px;max-width:760px;text-align:left}
+.steps li{background:#fff;border-radius:20px;padding:12px 20px;box-shadow:0 4px 0 #e6d9a8}
+.tag{display:inline-block;background:var(--pink);color:#fff;border-radius:999px;padding:.2em 1em;font-size:1.2rem;font-weight:700}
+.dots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.dot{width:20px;height:20px;border-radius:50%;background:#e0e0e0}.dot.done{background:var(--green)}.dot.now{background:var(--yellow);outline:3px solid var(--ink)}
+.clues{width:100%;max-width:860px;display:grid;gap:10px;min-height:120px}
+.clue{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:12px 18px;text-align:left;font-size:clamp(1.2rem,3vw,2rem);box-shadow:0 4px 0 #e6d9a8;animation:pop .4s}
+.clue.old{opacity:.6}
+.clue b{background:var(--blue);color:#fff;border-radius:50%;min-width:2em;height:2em;display:grid;place-items:center;font-size:.8em}
+.spk{padding:.3em .6em;font-size:1.4rem;background:var(--yellow);color:var(--ink);box-shadow:0 4px 0 #c48f00;margin-left:auto}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;width:100%;max-width:900px}
+.opt{background:#fff;color:var(--ink);border-radius:28px;box-shadow:0 8px 0 #e6d9a8;display:flex;flex-direction:column;gap:6px;align-items:center;padding:18px}
+.opt span{font-size:clamp(4rem,12vw,6.5rem);line-height:1}
+.opt.bad{background:#ffe0e8;opacity:.7}.opt.ok{background:#d9f7e8;outline:5px solid var(--green)}
+.msg{font-size:clamp(1.6rem,4vw,2.6rem);font-weight:700;min-height:1.3em}
+.ok-t{color:#1c8d82}.bad-t{color:var(--red)}
+.stars{font-size:clamp(2rem,6vw,3.5rem);animation:pop .5s}
+.cat{font-size:clamp(3rem,10vw,6rem);min-height:1.2em}
+.steps4{display:flex;gap:8px;width:100%;max-width:860px}
+.st{flex:1;border-radius:16px;background:#e8e8e8;padding:8px 4px;font-size:clamp(1rem,2.4vw,1.6rem);font-weight:700;color:#888;transition:.3s}
+.st.on{background:var(--yellow);color:var(--ink);transform:scale(1.05)}.st.done{background:var(--green);color:#fff}
+.bubble{background:#fff;border:4px solid var(--blue);border-radius:24px;padding:10px 18px;font-size:clamp(1.2rem,3vw,2rem);font-weight:700;max-width:640px}
+.nav{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+.nav button{padding:.3em .9em;font-size:1.2rem;box-shadow:0 4px 0 #1d5fc2}
+.dot{width:26px;height:26px;cursor:pointer}
+.opt{font-size:clamp(1.5rem,3.5vw,2.4rem)}
+.opt span{display:grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;font-size:clamp(4rem,11vw,6rem)}
+.opt:hover{transform:scale(1.04)}
+.ov{position:fixed;inset:0;background:rgba(255,248,225,.97);z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
+.ov.on{display:flex}
+.big{font-size:clamp(5rem,20vw,10rem);line-height:1;animation:bob 1s infinite}
+.cf{position:fixed;top:-40px;font-size:2.2rem;animation:fall linear forwards;z-index:30;pointer-events:none}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+
+<section class="screen on" id="portada">
+  <div class="mascot">🕵️</div>
+  <h1>¿Quién soy?<br>¡Adivina qué soy!</h1>
+  <p>🔍 ¡Soy el detective Lupín y necesito tu ayuda!</p>
+  <button onclick="go('instrucciones')">▶ ¡Empezar!</button>
+</section>
+
+<section class="screen" id="instrucciones">
+  <h2>🔍 ¿Cómo se juega?</h2>
+  <ol class="steps">
+    <li>👂 <b>Escucha</b> las pistas. Sale una cada vez.</li>
+    <li>🤔 <b>Piensa</b> de quién o de qué se habla.</li>
+    <li>🙋 Pulsa <b>«¿Ya lo sé?»</b> cuando lo descubras.</li>
+    <li>👆 <b>Elige</b> la imagen correcta.</li>
+  </ol>
+  <button class="g" onclick="start()">¡Vamos, detectives!</button>
+</section>
+
+<section class="screen" id="reto">
+  <div class="nav"><button onclick="home()">🏠 Inicio</button><button onclick="goto(r-1)">⬅</button><div class="dots" id="dots"></div><button onclick="goto(r+1)">➡</button></div>
+  <span class="tag" id="cat"></span>
+  <div class="row" style="align-items:center"><div class="mascot" style="font-size:4.5rem">🕵️</div><div class="bubble" id="hint">Escucha la pista…</div></div>
+  <div class="steps4" id="steps4"></div>
+  <div class="clues" id="clues"></div>
+  <!-- Espacio de audio: pon la ruta de tu archivo en AUDIO (más abajo) -->
+  <div class="row" id="clueBtns">
+    <button id="nextBtn" onclick="nextClue()">➡ Siguiente pista</button>
+    <button class="g" onclick="showOpts()">🙋 ¿Ya lo sé?</button>
+  </div>
+  <div id="optBox" hidden>
+    <div class="opts" id="opts"></div>
+  </div>
+  <div class="msg" id="msg"></div>
+  <div class="stars" id="stars"></div>
+  <div class="row" id="fbBtns" hidden>
+    <button class="y" id="retryBtn" onclick="retry()">🔄 Volver a intentarlo</button>
+    <button class="g" id="contBtn" onclick="cont()" hidden>Siguiente reto ➡</button>
+  </div>
+</section>
+
+<section class="screen" id="final">
+  <div class="mascot">🎤</div>
+  <h1>¡Ahora te toca a ti!</h1>
+  <ol class="steps">
+    <li>💡 Piensa en una <b>persona</b>, un <b>animal</b> o un <b>objeto</b>.</li>
+    <li>🗣 Di <b>varias pistas</b>, de la más general a la más especial.</li>
+    <li>🙋 Tus compañeros <b>adivinan</b>. ¡No vale decir el nombre!</li>
+  </ol>
+  <div class="cat" id="rnd">❓</div>
+  <button class="p" onclick="rand()">🎲 Elegir al azar</button>
+  <button class="g" onclick="go('cierre')">Terminar ➡</button>
+</section>
+
+<section class="screen" id="cierre">
+  <div class="stars">⭐🎉⭐🎊⭐</div>
+  <div class="mascot">🕵️</div>
+  <h1>¡Enhorabuena, detectives!</h1>
+  <h2>Habéis escuchado, pensado y aprendido</h2>
+  <div class="row">
+    <button onclick="go('portada')">🏠 Inicio</button>
+    <button class="g" onclick="start()">🔁 Jugar otra vez</button>
+  </div>
+</section>
+
+<div class="ov" id="ovOk"><div class="stars">⭐🎉⭐🎊⭐</div><div class="big" id="okImg"></div><h1>¡Enhorabuena! ¡Lo has adivinado!</h1><p id="okTxt"></p><p>🕵️ ¡Lupín está muy orgulloso de ti!</p><button class="g" id="okBtn" onclick="cont()">Siguiente reto ➡</button></div>
+<div class="ov" id="ovBad"><div class="mascot">🕵️</div><h1 style="color:var(--red)">¡Buen intento!</h1><p>Escucha otra pista y vuelve a intentarlo.</p><button class="y" onclick="retry()">🔄 Volver a intentarlo</button></div>
+<script>
+// Para añadir audios: AUDIO.bombero = "audio/bombero.mp3" (se reproducirá en lugar de la voz del navegador)
+const AUDIO = {};
+const R = [
+ {id:'bombero',cat:'👤 Persona',e:'🧑‍🚒',n:'Bombero',x:['profesora','granjero'],c:['Soy una persona y trabajo ayudando a los demás.','Llevo casco y un traje que me protege.','Sé apagar el fuego con una manguera.','Conduzco un camión rojo con sirena.']},
+ {id:'granjero',cat:'👤 Persona',e:'🧑‍🌾',n:'Granjero',x:['bombero','profesora'],c:['Soy una persona que trabaja al aire libre.','Me levanto muy temprano, cuando sale el sol.','Cuido de los animales y cultivo verduras.','Vivo en una granja y llevo sombrero de paja.']},
+ {id:'profesora',cat:'👤 Persona',e:'👩‍🏫',n:'Profesora',x:['granjero','bombero'],c:['Soy una persona que trabaja con niños y niñas.','Mi trabajo está en el colegio.','Escribo en la pizarra y corrijo cuadernos.','Te enseño a leer, a escribir y a contar.']},
+ {id:'leon',cat:'🐾 Animal',e:'🦁',n:'León',x:['vaca','delfin'],c:['Soy un animal grande y muy fuerte.','Tengo el pelo de color dorado.','Vivo en la sabana de África.','Soy el rey de la selva y mi rugido se oye muy lejos.']},
+ {id:'vaca',cat:'🐾 Animal',e:'🐮',n:'Vaca',x:['leon','delfin'],c:['Soy un animal de granja.','Tengo manchas blancas y negras.','Como hierba y digo «muuu».','Doy leche.']},
+ {id:'delfin',cat:'🐾 Animal',e:'🐬',n:'Delfín',x:['vaca','leon'],c:['Soy un animal que vive en el agua.','Soy muy listo y juguetón.','Salto sobre las olas y silbo para hablar.','No soy un pez, soy un mamífero marino.']},
+ {id:'paraguas',cat:'🎒 Objeto',e:'☂️',n:'Paraguas',x:['libro','regla'],c:['Soy un objeto que se usa en la calle.','Me abro y me cierro.','Tengo un mango y varillas.','Te protejo cuando llueve.']},
+ {id:'bicicleta',cat:'🎒 Objeto',e:'🚲',n:'Bicicleta',x:['paraguas','regla'],c:['Soy un objeto que sirve para moverse.','Tengo dos ruedas.','Tengo pedales, manillar y timbre.','Para avanzar tienes que pedalear.']},
+ {id:'libro',cat:'🎒 Objeto',e:'📖',n:'Libro',x:['regla','bicicleta'],c:['Soy un objeto que encontrarás en la biblioteca.','Estoy hecho de hojas de papel.','Tengo tapas y páginas con letras y dibujos.','Me abres para leer cuentos.']},
+ {id:'regla',cat:'🎒 Objeto',e:'📏',n:'Regla',x:['libro','paraguas'],c:['Soy un objeto del cole.','Cabo en tu estuche.','Soy larga, estrecha y tengo números.','Sirvo para medir y trazar rectas.']}
+];
+const $=id=>document.getElementById(id);
+let r=0,k=1;const COL=['#ffd6d6','#d9f0c8','#ffe9a8','#fde1b5','#e8d5f5','#c9e4ff','#c8f0ee','#ffd9ec','#fff0b3','#dde6ff'];
+function home(){go('portada')}
+function goto(i){if(i<0){go('instrucciones');return}if(i>9){go('final');return}r=i;load();go('reto')}
+function confetti(){const e=['⭐','🎉','🎊','✨','🌟','🎈'];for(let i=0;i<40;i++){const s=document.createElement('span');s.className='cf';s.textContent=e[i%6];s.style.left=Math.random()*100+'vw';s.style.animationDuration=(2+Math.random()*2)+'s';s.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),5500)}}
+function go(s){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));if(s==='cierre')confetti();document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',x.id===s));window.scrollTo(0,0);speechSynthesis&&speechSynthesis.cancel()}
+function start(){r=0;load();go('reto')}
+function load(){k=1;const q=R[r];$('cat').textContent=q.cat+' · Reto '+(r+1)+' de 10';
+ $('dots').innerHTML=R.map((_,i)=>'<i class="dot '+(i<r?'done':i===r?'now':'')+'" onclick="goto('+i+')"></i>').join('');
+ $('msg').textContent='';$('msg').className='msg';$('stars').textContent='';
+ $('optBox').hidden=true;$('fbBtns').hidden=true;$('clueBtns').hidden=false;$('hint').textContent='Escucha la pista…';
+ drawClues();}
+function drawClues(){const q=R[r];$('clues').innerHTML=q.c.slice(0,k).map((t,i)=>'<div class="clue'+(i<k-1?' old':'')+'"><b>'+(i+1)+'</b><span>'+t+'</span><button class="spk" title="Escuchar" onclick="say('+i+')">🔊</button></div>').join('');
+ $('nextBtn').hidden=k>=4;$('steps4').innerHTML=[0,1,2,3].map(i=>'<div class="st '+(i<k-1?'done':i===k-1?'on':'')+'">'+(i<k?'🔑':'🔒')+' Pista '+(i+1)+'</div>').join('');$('hint').textContent=['¡Vamos, detective! Escucha la primera pista.','¡Muy bien! ¿Ya sospechas algo?','¡Casi lo tienes! Piensa con calma.','¡Última pista! Seguro que lo sabes.'][k-1];say(k-1)}
+function say(i){const q=R[r];speechSynthesis&&speechSynthesis.cancel();
+ if(AUDIO[q.id]){try{new Audio(AUDIO[q.id].replace('.mp3','-'+(i+1)+'.mp3')).play();return}catch(e){}}
+ try{const u=new SpeechSynthesisUtterance(q.c[i]);u.lang='es-ES';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function nextClue(){if(k<4){k++;drawClues()}}
+function showOpts(){const q=R[r];speechSynthesis&&speechSynthesis.cancel();
+ const all=[q,...q.x.map(id=>R.find(z=>z.id===id))].sort(()=>Math.random()-.5);
+ $('opts').innerHTML=all.map(o=>'<button class="opt" data-id="'+o.id+'" onclick="pick(this)"><span style="background:'+COL[R.indexOf(o)]+'">'+o.e+'</span>'+o.n+'</button>').join('');
+ $('optBox').hidden=false;$('clueBtns').hidden=true;$('hint').textContent='¿Quién soy? ¡Elige!';$('msg').textContent='';$('fbBtns').hidden=true}
+function pick(b){const q=R[r];
+ if(b.dataset.id===q.id){b.classList.add('ok');document.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+  $('msg').textContent='¡Enhorabuena! ¡Lo has adivinado!';$('msg').className='msg ok-t';$('stars').textContent='⭐🎉⭐🎊⭐';
+  setTimeout(()=>{$('okImg').textContent=q.e;$('okTxt').textContent='Era: '+q.n+'. '+q.c[3];$('okBtn').textContent=r<9?'Siguiente reto ➡':'¡Ahora te toca a ti! ➡';$('ovOk').classList.add('on');confetti()},600)}
+ else{b.classList.add('bad');b.disabled=true;$('msg').textContent='¡Buen intento! Escucha otra pista y vuelve a intentarlo';$('msg').className='msg bad-t';
+  setTimeout(()=>$('ovBad').classList.add('on'),500)}}
+function retry(){$('ovBad').classList.remove('on');$('optBox').hidden=true;$('fbBtns').hidden=true;$('msg').textContent='';$('clueBtns').hidden=false;$('hint').textContent='Escucha otra pista…';if(k<4)k++;drawClues()}
+function cont(){$('ovOk').classList.remove('on');if(r<9){r++;load()}else go('final')}
+function rand(){const a=['👤 Persona','🐾 Animal','🎒 Objeto'];$('rnd').textContent=a[Math.floor(Math.random()*3)]}
+</script>
+</body>
+</html>
